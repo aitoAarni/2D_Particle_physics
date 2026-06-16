@@ -7,7 +7,7 @@
 
 int main(int argc, char *args[])
 {
-    WindowSize window_size(3200, 1300);
+    WindowSize window_size(1920, 1080);
     PhysicsEngine simulation(window_size);
     Display display(window_size);
 

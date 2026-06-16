@@ -21,27 +21,27 @@ struct Vector
     float x;
     float y;
 
-    Vector operator-(Vector &other)
+    Vector operator-(const Vector &other) const
     {
         return {x - other.x, y - other.y};
     }
 
-    Vector operator+(Vector &other)
+    Vector operator+(const Vector &other) const
     {
         return {x + other.x, y + other.y};
     }
 
-    float operator*(Vector &other)
+    float operator*(const Vector &other) const
     {
         return x * other.x + y * other.y;
     }
 
-    Vector operator*(float scalar)
+    Vector operator*(const float scalar) const
     {
         return {x * scalar, y * scalar};
     }
 
-    Vector operator-()
+    Vector operator-() const
     {
         return {-x, -y};
     }

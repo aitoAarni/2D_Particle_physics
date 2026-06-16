@@ -15,12 +15,12 @@ class PhysicsEngine
     Circles circles;
 
 public:
-    PhysicsEngine(WindowSize& window_s) : window_size(window_s) {}
+    PhysicsEngine(WindowSize &window_s) : window_size(window_s) {}
 
     void initialize_game()
     {
-        float r = 14;
-        circles.add_circle(Circle(900, 200, r, 0, -2, 3));
+        float r = 15;
+        circles.add_circle(Circle(800, 18, r, 0, -2, 3));
         circles.add_circle(Circle(800, 300, r, -2, -2, 8));
         circles.add_circle(Circle(700, 500, r, 1, -2, 2));
         circles.add_circle(Circle(600, 1000, r, 2, -2, 5));
@@ -46,9 +46,10 @@ public:
         circles.add_circle(Circle(510, 400, r, 2, -2, 5));
     }
 
-    Circles& get_circles() {
+    Circles &get_circles()
+    {
         return circles;
-    }  
+    }
 
     void handle_collisions()
     {
@@ -60,20 +61,22 @@ public:
                     resolve_collision(circles[a_index], circles[b_index]);
             }
             Direction border_direction = border_collision(circles[a_index], window_size);
-            if (border_direction == Direction::Undefined)
-                continue;
-            resolve_border_collision(circles[a_index], border_direction, window_size);
+            if (border_direction != Direction::Undefined)
+            {
+                resolve_border_collision(circles[a_index], border_direction, window_size);
+            }
         }
     }
 
-    void loop(int tick_rate, std::atomic<bool>& is_running, int ticks_rate = 128)
+    void loop(int tick_rate, std::atomic<bool> &is_running)
     {
         SDL_Event event;
         std::this_thread::sleep_for(std::chrono::milliseconds(250));
-        auto tick_dealy = std::chrono::milliseconds(1'000'000 / tick_rate);
+        auto frame_delta = std::chrono::microseconds(1'000'000 / tick_rate);
         while (is_running)
         {
 
+            auto frame_start = std::chrono::steady_clock::now();
             while (SDL_PollEvent(&event))
             {
                 if (event.type == SDL_QUIT)
@@ -81,11 +84,10 @@ public:
                     is_running = false;
                 }
             }
-            auto frame_start = std::chrono::steady_clock::now();
             circles.move();
             handle_collisions();
-            circles.update_complete();
-            std::this_thread::sleep_until(frame_start + std::chrono::milliseconds(3));
+            circles.update();
+            std::this_thread::sleep_until(frame_start + frame_delta);
         }
     }
 };

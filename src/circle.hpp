@@ -16,7 +16,6 @@ class Circle : public Object
     float mass;
     float inverse_mass;
 
-
 public:
     Circle(float x_initial, float y_initial, float r, float x_vel = 5, float y_vel = 5, float m = 2)
         : Object(x_vel, y_vel), position(x_initial, y_initial), radius(r), mass(m), inverse_mass(1 / m) {}
@@ -32,7 +31,8 @@ public:
         position.x += delta_x;
         position.y += delta_y;
     }
-    Vector& get_position() {
+    const Vector &get_position() const
+    {
         return position;
     }
     float get_x() const
@@ -81,46 +81,59 @@ public:
         mass = m;
         inverse_mass = 1 / m;
     }
-
 };
 
 class Circles
 {
-    std::vector<Circle> circles;
-    std::atomic<bool> updating_circles;
+    std::vector<Circle> write_buffer_circles;
+    std::vector<Circle> read_buffer_circles;
+    std::atomic_flag lock;
+
 public:
     Circles() = default;
-    Circles(std::initializer_list<Circle> l) : circles(l), updating_circles(false) {}
+    Circles(std::initializer_list<Circle> l) : write_buffer_circles(l), read_buffer_circles(l), lock(false) {}
 
     void add_circle(Circle obj)
     {
-        circles.push_back(obj);
+        write_buffer_circles.push_back(obj);
+        read_buffer_circles.push_back(obj);
     }
 
-    bool is_updating() {
-        return updating_circles;
-    }
 
     const std::vector<Circle> &get_circles()
     {
-        return circles;
+        return write_buffer_circles;
     }
+
 
     Circle &operator[](int index)
     {
-        return circles[index];
+        return write_buffer_circles[index];
     }
 
     void move()
     {
-        updating_circles.store(true);
-        for (Circle &circle : circles)
+        for (int i = 0; i < read_buffer_circles.size(); i++)
         {
-            circle.move();
+            write_buffer_circles[i].set_x(read_buffer_circles[i].get_x());
+            write_buffer_circles[i].set_y(read_buffer_circles[i].get_y());
+            write_buffer_circles[i].set_velocity(read_buffer_circles[i].get_velocity());
+            write_buffer_circles[i].move();
         }
     }
 
-    void update_complete() {
-        updating_circles.store(false);
+    void acquire_lock() {
+        while (lock.test());
+        while (lock.test_and_set());
+    }
+
+    void release_lock() {
+        lock.clear();
+    }
+
+    void update() {
+        acquire_lock();        
+        std::swap(read_buffer_circles, write_buffer_circles);
+        release_lock();
     }
 };

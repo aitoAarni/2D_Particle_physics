@@ -10,7 +10,7 @@ public:
     Object(float x_vel = 0, float y_vel = 0)
         : velocity(x_vel, y_vel) {}
 
-    Vector &get_velocity()
+    const Vector &get_velocity() const 
     {
         return velocity;
     }

@@ -51,12 +51,9 @@ public:
         while (is_running.load())
         {
             auto frame_start = std::chrono::steady_clock().now();
-            if (circles.is_updating())
-                continue;
             draw_background();
             draw_circles(circles);
             draw_changes();
-            std::cout << "frame time: " << "\n";
             std::this_thread::sleep_until(frame_start + frame_time);
         }
     }
@@ -76,10 +73,12 @@ public:
 
     void draw_circles(Circles &circles)
     {
+        circles.acquire_lock(); 
         for (const auto &circle : circles.get_circles())
         {
             draw_circle(circle);
         }
+        circles.release_lock();
     }
 
     // swap buffers to push the frame to the monitor
