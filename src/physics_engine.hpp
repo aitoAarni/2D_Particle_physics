@@ -68,14 +68,14 @@ public:
         }
     }
 
-    void loop(int tick_rate, std::atomic<bool> &is_running)
+    void loop(int tick_rate, std::atomic<bool> &is_running, std::atomic<long> &simulation_tickrate)
     {
         SDL_Event event;
         std::this_thread::sleep_for(std::chrono::milliseconds(250));
         auto frame_delta = std::chrono::microseconds(1'000'000 / tick_rate);
         while (is_running)
         {
-
+            simulation_tickrate++;
             auto frame_start = std::chrono::steady_clock::now();
             while (SDL_PollEvent(&event))
             {

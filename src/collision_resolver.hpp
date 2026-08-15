@@ -118,7 +118,7 @@ void resolve_interpenetration(Circle &circle, WindowSize &window, Direction &wal
 void resolve_collision(Circle &a, Circle &b)
 {
     // coefficient of restitution
-    float c = 0.98;
+    float c = 1;
     auto contact_normal_vec = contact_normal(a, b);
     auto closing_vel = closing_velocity(a, b, contact_normal_vec);
     auto velocity_change = change_in_velocity(closing_vel, c);
@@ -131,7 +131,7 @@ void resolve_collision(Circle &a, Circle &b)
 
 void resolve_border_collision(Circle &circle, Direction &border_direction, WindowSize &window)
 {
-    float c = 1.02;
+    float c = 1;
     Object border;
     Vector contact_normal_vec = border_contact_normal(border_direction);
     float closing_vel = closing_velocity(circle, border, contact_normal_vec);

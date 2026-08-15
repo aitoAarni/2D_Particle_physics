@@ -11,4 +11,4 @@ pkg_check_modules(SDL2 REQUIRED sdl2)
 add_executable(physics_sandbox src/main.cpp)
 
 target_include_directories(physics_sandbox PRIVATE ${SDL2_INCLUDE_DIRS})
-target_link_libraries(physics_sandbox PRIVATE ${SDL2_LIBRARIES})
+target_link_libraries(physics_sandbox PRIVATE ${SDL2_LIBRARIES} SDL2_ttf)

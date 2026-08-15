@@ -1,11 +1,13 @@
 #pragma once
 #include <SDL2/SDL.h>
+#include <SDL2/SDL_ttf.h>
 #include <iostream>
 #include <cmath>
 #include "circle.hpp"
 #include <chrono>
 #include <thread>
 #include <atomic>
+#include <format>
 
 void fill_circle(SDL_Renderer *renderer, const Circle &circle)
 {
@@ -39,20 +41,65 @@ public:
         SDL_Quit();
     }
 
-    void start_display(Circles &circles, std::atomic<bool> &is_running, int fps = 144)
+    void start_display(Circles &circles, std::atomic<bool> &is_running, std::atomic<long> &simulation_tickrate, int fps = 144)
     {
         initialize();
-        display_loop(circles, is_running, fps);
+        display_loop(circles, is_running, simulation_tickrate, fps);
     }
 
-    void display_loop(Circles &circles, std::atomic<bool> &is_running, int fps = 144)
+    void draw_fps_counter(int fps)
+    {
+        TTF_Font *font;
+
+        font = TTF_OpenFont("/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf", 16);
+        if (!font)
+        {
+            std::cerr << "Failed to load font: " << TTF_GetError() << "\n";
+        }
+
+        SDL_Surface *text;
+        SDL_Color color = {255, 0, 255};
+        text = TTF_RenderText_Solid(font, std::to_string(fps).c_str(), color);
+        if (!text)
+        {
+            std::cerr << "Failed to render text: " << TTF_GetError() << "\n";
+        }
+        SDL_Texture *text_texture;
+
+        text_texture = SDL_CreateTextureFromSurface(renderer, text);
+
+        SDL_Rect dest = {0, 0, text->w, text->h};
+
+        SDL_RenderCopy(renderer, text_texture, NULL, &dest);
+
+        SDL_DestroyTexture( text_texture );
+        SDL_FreeSurface( text );
+    }
+
+    void display_loop(Circles &circles, std::atomic<bool> &is_running, std::atomic<long> &simulation_tickrate, int fps = 144)
     {
         std::chrono::microseconds frame_time{1'000'000 / fps};
+        std::chrono::microseconds fps_counter_time{1'000'000};
+        auto last_fps_counter_update = std::chrono::steady_clock().now();
+        int tickrate{0};
         while (is_running.load())
         {
             auto frame_start = std::chrono::steady_clock().now();
             draw_background();
+
+            if (std::chrono::duration_cast<std::chrono::microseconds>(
+                    frame_start -
+                    last_fps_counter_update
+                    ) >= fps_counter_time)
+            {
+                auto time_delta = std::chrono::duration_cast<std::chrono::microseconds>(frame_start - last_fps_counter_update).count();
+                long frames = simulation_tickrate.exchange(0);
+                tickrate = frames * 1'000'000 / time_delta;
+                last_fps_counter_update = std::chrono::steady_clock().now();
+            }
+
             draw_circles(circles);
+            draw_fps_counter(tickrate);
             draw_changes();
             std::this_thread::sleep_until(frame_start + frame_time);
         }
@@ -73,7 +120,7 @@ public:
 
     void draw_circles(Circles &circles)
     {
-        circles.acquire_lock(); 
+        circles.acquire_lock();
         for (const auto &circle : circles.get_circles())
         {
             draw_circle(circle);
@@ -97,7 +144,7 @@ public:
         }
 
         window = SDL_CreateWindow(
-            "C++ Physics Sandbo",
+            "C++ Physics Sandbox",
             SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
             width, height,
             SDL_WINDOW_SHOWN);
@@ -119,6 +166,11 @@ public:
             SDL_DestroyWindow(window);
             SDL_Quit();
             return -1;
+        }
+
+        if (TTF_Init() < 0)
+        {
+            std::cerr << "Error initializing SDL_ttf: " << TTF_GetError() << "\n";
         }
 
         return true;
