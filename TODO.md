@@ -7,7 +7,8 @@
 - implmeent handling for circle interpenetratio with walls [x]
 - implmeent handling for circle interpenetratio with each other [x]
 - separate physics engine and renderer to different threads [x]
-- implement fps and engine tick counters []
+- implement fps and engine tick counters [x]
+- implement a framweork to test perfomrance [] (Total tick count with time taken to complete the ticks)
 - implement performance monitoring []
 - implement gravity []
 - implment friction []

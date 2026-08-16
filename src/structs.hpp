@@ -51,3 +51,8 @@ std::ostream &operator<<(std::ostream &os, Vector vec)
 {
     return os << "x: " << vec.x << ", y: " << vec.y;
 }
+
+struct Args {
+    long max_ticks {0};
+    long tick_rate {144};
+};
