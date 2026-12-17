@@ -41,6 +41,6 @@ After a successful compilation, the executable will be located inside your `buil
 
 You can pass the following flags to the executable to customize the simulation:
 
-`--ticks` or `-t`: Number of simulation ticks to run before exiting. This can be used for benchmarking, if you don't give this argument the simulation will run indefinitely. You can also specify how many ticks you wantto run by giving an integer value after the flag. For example, `--ticks 1` will run the simulation for one million ticks. This mode also runs as many ticks per second on the simlation as possible.
+`--ticks` or `-t`: Number of simulation ticks to run before exiting. This can be used for benchmarking, if you don't give this argument the simulation will run indefinitely. You can also specify how many ticks you want to run by giving an integer value after the flag. For example, `--ticks 1` will run the simulation for one million ticks. This mode also runs as many ticks per second on the simlation as possible.
 
 `--tick-rate` or `-tr`: The number of ticks to run per second in the physics simulation. This can be used to slow down or speed up the simulation. The default value is 144 ticks per second. Example usage `--tick-rate 60` will run the simulation at 60 ticks per second.
